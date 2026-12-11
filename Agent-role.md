@@ -104,6 +104,7 @@ Optional arguments are role-specific:
 | wd-portal | wd-portal-folder | content-web |
 | cipher-board-game | cipher-board-game | (tbd) |
 | agitated-curie | agitated-curie | (tbd) |
+| whatdate-engine | whatdate-engine-folder | kmp-mobile |
 
 Not listed → ask the user. **Never invent a registry entry mid-init** — a project joins only through
 `add project` (§8).
