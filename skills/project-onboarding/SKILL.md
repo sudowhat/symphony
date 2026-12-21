@@ -1,6 +1,6 @@
 ---
 name: project-onboarding
-description: Add a new project to the Symphony Protocol. Implements the `add project <project-folder>` command — registry row, path-integrity marker, MEMORY.md / SKILL.md / ticketorder.md, support directories, git, and verification. Vendor-neutral: any agent of any brand can execute it.
+description: Add a new project to the Symphony Protocol. Implements the `add project <project-folder>` command — self-describing path-integrity marker, MEMORY.md / SKILL.md / ticketorder.md, support directories, git, and verification. Vendor-neutral: any agent of any brand can execute it.
 ---
 
 # Project Onboarding Skill
@@ -26,7 +26,7 @@ This skill is the **single authorized exception** to one hard rule, and no excep
 |---|---|---|
 | 1 | Target folder does not exist under the Symphony root | **STOP.** Never create it. |
 | 2 | `.symphony-root` already present | Read it. `project=` matches → already onboarded; report and stop. `project=` differs → radioactive; **STOP** and report. |
-| 3 | Short name already in the Project Registry | **STOP.** Two projects cannot share a short name — `init` would be ambiguous. |
+| 3 | Short name already in the compatibility table or any direct child project marker (§3 of Agent-role.md) | **STOP.** Two projects cannot share a short name — `init` would be ambiguous. |
 | 4 | A look-alike folder exists elsewhere (similar name or contents) | **STOP** and report. Do not read further, do not merge, do not delete. This is the June-2026 fork incident's prevention rule. |
 | 5 | Folder unreadable, or its purpose genuinely undeterminable | **STOP** and ask. |
 
@@ -84,6 +84,8 @@ Mirror `whatdate-folder/`. All four live at the **project root** — never insid
 ```
 project=<short-name>
 canonical_path=<project-folder>/
+type=<type>
+roles=<comma-separated role set>
 # SYMPHONY PATH-INTEGRITY MARKER — DO NOT COPY, MOVE, OR RECREATE THIS FILE.
 # Agents: verify this file exists at your Active Workspace and that
 # project= matches your init command BEFORE your first write of a session.
@@ -137,15 +139,11 @@ Ensure the project root `.gitignore` contains `.workspace-temp/`. Create `.gitig
 
 Apply §4. Record the outcome; never edit the ticket.
 
-### Step 6 — Register in `Agent-role.md`
+### Step 6 — Verify project-local registration
 
-Two edits to `<project-home>/symphony/Agent-role.md`:
-
-1. Append a row to the **Project Registry** table: `| <short-name> | <project-folder> | <type> | <roles> |`.
-2. Add the short name to its **project family** row in the "Project families" table directly under the registry — `kmp-mobile` and `android-dev` join **Mobile app**, `content-web` joins **Content web**. The family is what tells every future agent which domain skills apply, so a project missing from it silently gets the wrong reading list. If the type itself is new, add a family row rather than leaving the type unclassified.
-3. Add the project to its **lifecycle** list under "Two Main Lifecycles". If the type is new to that lifecycle, add one bracketed sentence saying what differs — for `kmp-mobile`, that "builds and passes" means both platforms, and that a non-macOS host reports the iOS phase as `HOST_SKIPPED`, which is never PASS.
-
-Until this edit lands, `init <short-name> <role>` cannot resolve. It is the step that actually makes the project real.
+Check the project marker against the short name, folder, type and roles resolved in Step 2.
+Resolve it using Agent-role.md §3. Keep the same identity in SKILL.md. Do not edit shared
+registry tables or Agent-role.md for individual projects.
 
 ### Step 7 — Git
 
@@ -161,7 +159,7 @@ Skip this entire step, silently, if the folder has no `.git` — the file protoc
 
 Re-read everything you wrote, freshly, and confirm:
 
-- the registry row is present and the short name resolves to the right folder;
+- the marker declares the resolved type and roles and the short name resolves to the right folder;
 - `.symphony-root` exists and its `project=` matches;
 - all four files plus both support directories exist at the project root;
 - route lines parse and reference tickets that actually exist on disk;
@@ -171,7 +169,7 @@ Re-read everything you wrote, freshly, and confirm:
 
 ### Step 9 — Report
 
-Give the user: the registry row, the files created, the git state (including the push command if pending), every assumption you defaulted, every known gap recorded, and the exact `init <short-name> <role>` command that now works.
+Give the user: the project identity, the files created, the git state (including the push command if pending), every assumption you defaulted, every known gap recorded, and the exact `init <short-name> <role>` command that now works.
 
 ---
 
