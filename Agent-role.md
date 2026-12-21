@@ -32,7 +32,7 @@ A bare path anywhere in this file, the profiles, or the skills — e.g. `skills/
 means *relative to that resolved root*. `/` is portable notation; use your OS separator.
 
 **This does not loosen Path Integrity (§10).** Resolution supplies the host prefix, nothing more. The
-project folder comes only from the Project Registry (§3). Once `<project-home>` is fixed, a project
+project folder comes only from project resolution (§3). Once `<project-home>` is fixed, a project
 folder absent under it is simply absent — never a licence to look elsewhere.
 
 ### Topology and access modes
@@ -87,7 +87,7 @@ Optional arguments are role-specific:
   request.
 
 > **Not `init`?** `add project <project-folder>` (or "onboard this to symphony") is a different
-> command entirely — §8. Never `init` into an unregistered project.
+> command entirely — §8. Never init without a validated project marker.
 
 ---
 
@@ -106,8 +106,26 @@ Optional arguments are role-specific:
 | agitated-curie | agitated-curie | (tbd) |
 | whatdate-engine | whatdate-engine-folder | kmp-mobile |
 
-Not listed → ask the user. **Never invent a registry entry mid-init** — a project joins only through
-`add project` (§8).
+The table above is a compatibility map, not an allowlist. New projects register themselves.
+This section takes precedence over older registry-only instructions. Before §4, for an unlisted
+short name consisting of ASCII letters, digits and internal hyphens only:
+
+1. Local: inspect only .symphony-root metadata in real direct child directories of the
+   resolved Symphony root (no symlinks or recursion). Cloud: use the explicitly selected
+   project repository or the exact short-name repository under the Symphony owner on its
+   default branch. Never search unrelated repositories. Record the live ref.
+2. Require one matching project= and one canonical_path= in that marker. Apply §5 path
+   normalization. Require a single safe folder basename, matching the actual local child
+   or the declared cloud folder. Reject traversal, duplicates, look-alikes, conflicts with
+   the table, and ambiguous matches. No match → stop and report; never create during init.
+3. Use type= and optional roles= from the marker. For legacy markers missing metadata,
+   read only the identity fields (short name, folder, type, roles) in the same project's
+   SKILL.md as bootstrap metadata. Require agreement with all declarations and a supported
+   family. Roles may narrow the family defaults. Missing type or conflicting identity → stop.
+4. Continue §4–§5 including marker revalidation and sync before reading project content.
+   This limited metadata lookup is the only exception to the pre-init directory/read ban.
+   The same path, role, and sync checks apply to listed projects. No shared registry edit
+   or onboarding rerun is needed for a valid self-declared project.
 
 **Type decides roles, skills, and launch path:**
 
@@ -482,7 +500,7 @@ In outline: survive the hard stops (folder must already exist · no existing or 
 `.symphony-root` · short name not already registered · no look-alike folder) → derive short name,
 type, roles, ticket prefix, remote, and branch from pattern rather than asking → create
 `.symphony-root`, `MEMORY.md`, `SKILL.md`, `ticketorder.md`, `tickets/.claims/` → check ticket 0
-mandates multi-platform → append the Project Registry row and lifecycle entry to this file → commit,
+mandates multi-platform → record identity, type and roles in the project marker → commit,
 set the remote, push → verify from disk → hand back the working `init <short-name> <role>` command.
 
 Two rules that surprise agents:
@@ -562,7 +580,7 @@ rolled back · `*_STALE.md` — premises no longer match the repository (§11).
 
 ## 10. Path Integrity (MANDATORY — all roles, all projects)
 
-1. **One canonical path per project.** From the Project Registry (§3) ONLY — never from memory, chat
+1. **One canonical path per project.** From §3 resolution ONLY — never from memory, chat
    history, a previous session, a git remote, or a guess.
 2. **Marker verification before your first write** of any session (§5 step 6). Re-verify after any
    operation that changes your working directory.
