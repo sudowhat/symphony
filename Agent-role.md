@@ -96,6 +96,7 @@ Optional arguments are role-specific:
 | Short name | Folder | Type |
 |---|---|---|
 | whatdate | whatdate-folder | android-dev |
+| srijgrst | srijgrst-folder | kmp-mobile |
 | sulipi | sulipi-folder | android-dev |
 | oneid | oneid-folder | android-dev |
 | dbmeter | dbmeter-folder | kmp-mobile |

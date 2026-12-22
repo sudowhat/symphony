@@ -435,6 +435,12 @@ These rules exist because of real damage: a combined multi-ticket commit made th
   ```
   Output must be EMPTY. Any 0-byte source blob = do not push, escalate.
 - Never kill a git process mid-operation. If you find `.git/index.lock` at session start: verify no git process is running, then delete the lock, then run the standard fetch/status sync check.
+- **Branch discipline (owner rulings 2026-11-12 & 2026-11-13):**
+  - **No unnecessary branches:** Default to working directly on `main`. Do not create a separate branch unless explicitly instructed by the owner or strictly required by concurrent parallel work on the tree.
+  - **Regular sync with main:** If a separate branch is created for prolonged work, the owning agent must keep it regularly updated with `main` (`merge` or `rebase` `origin/main` frequently).
+  - **Notify owner for review:** Once task implementation on a separate branch is finished, immediately notify the owner to get it reviewed; the reviewer merges to `main`.
+  - **Delete merged branches in the same sitting:** Once merged to `main`, the seat that merged it deletes remote (`git push origin --delete <branch>`), local branch, and any worktree for it immediately.
+  - **Stale branch detector (>1 day):** Any branch discovered with no checkins for >24 hours must be reported to the owner at session start or during the repository sync gate (review/merge may have been forgotten, or work stalled).
 
 ### 5. Working-directory hygiene
 - Verify your current directory before EVERY script or bulk file operation. The `app/app/` nested-duplicate directory in whatdate-folder was created by an agent running with the wrong cwd — never create paths like that; if your op would create a directory that mirrors an existing tree, your cwd is wrong.

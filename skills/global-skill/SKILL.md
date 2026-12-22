@@ -438,6 +438,23 @@ After implementing the solution, running all tests to green, and promoting the t
    ```
    Verify the tree is clean and the branch is current after push. The next ticket starts only through the Repository Sync Gate.
 
+### Owner Ruling (12 November 2026) — Delete Merged Branches
+
+"make it a protocol to delete them after it goes to main. No point in keeping them when the work is over."
+
+- A branch lives only while it holds work that main does not. When its work reaches main, the seat that merged it deletes it in the same sitting: `git push origin --delete <branch>`, then its local branch and any worktree for it.
+- Check first that nothing would be lost: `git fetch --prune origin`, then `git rev-list --count origin/main..origin/<branch>` must print 0. A branch with commits main lacks is never deleted without the owner's word.
+- At every start, each seat runs `git fetch --prune origin` and lists the remote branches whose count above is 0. It deletes them, or names them in its report to the owner if it cannot.
+- Cloud sessions cannot delete branches (GitHub answers HTTP 403). A cloud seat names the branch in its handoff and its report; the local seat deletes it at its next start.
+- GitHub's "Automatically delete head branches" setting only acts on pull-request merges. This project merges by push, so the deletion is the seat's job.
+
+### Owner Ruling (13 November 2026) — Branch Creation, Sync, Review, and Stale Branch Alert
+
+- **No unnecessary branches:** No agent working on a task may create a separate branch unless explicitly asked to by the owner or strictly required due to parallel work in flight by another agent on the same tree. Default to working directly on `main`.
+- **Prolonged branches must sync regularly with main:** In case a separate branch is created, the owning agent must ensure the branch is kept up to date with `main` regularly (`merge` or `rebase` `origin/main` frequently so it does not diverge or accumulate merge conflicts).
+- **Notify owner upon completion for review:** Once task implementation on a separate branch is finished, immediately notify the owner to get it reviewed (the reviewer will merge to `main`, and the merged branch/worktree will be deleted in that sitting per the 12 November protocol).
+- **Stale branch detector (>1 day without checkins):** At session start or during the repository sync gate, if any agent discovers any local or remote branch with no checkins/commits for more than 24 hours, the agent must alert the user in its report — the task may already be finished and awaiting review/merge, or abandoned.
+
 ---
 
 ## Terminology Preference
