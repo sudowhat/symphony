@@ -44,6 +44,28 @@ If the init command omits the target, infer it only from one unambiguous user-re
 - Never print, echo, log, commit, or request passwords in chat. Never commit keystores or credential properties.
 - Treat an ignored directory as untracked, not encrypted. Keep secrets outside the repository.
 
+## Every app tells people about a newer version
+
+Owner ruling (2026-12-24), for every app and both platforms: when the store has a newer version, the app shows a message, and a tap
+starts the update. Check it **before the first store release**. A version without the message can never tell anybody, so the people
+who have it stay on it.
+
+- It is an offer. It can be closed, comes back later (48 hours in WhatDate and Sri JGRST) or for an even newer version, and blocks
+  nothing. A forced update would be a separate owner decision.
+- It has its own place on the main screen and covers nothing. Onboarding, sign-in, an editor with unsaved input and a ringing alarm
+  never show it.
+- It shows only a version that this phone can have now. No network, an app that is not in the store yet, a version in review, a
+  staged rollout that has not reached the phone, or an OS that is too old: no message and no error.
+- It asks the phone's own store about once a day and sends nothing about the person. The privacy policy says that it asks.
+- A build that the store did not install (USB, CI) never asks. An app variant without network access leaves the message out.
+- Its words are in every language of the app and fit at the largest text.
+
+The platform reference has the how-to under "Update message". Working code: `srijgrst` (JGRST-034, shared Kotlin with one adapter per
+store) and `whatdate` (WD-884, WD-1288, WD-1293).
+
+A missing message is a product gap: route it to SRTL, do not add it during a launch. Do not hand over the first store release
+without it unless the owner says so.
+
 ## Launch workflow
 
 ### 1. Establish live state
@@ -149,6 +171,9 @@ Maintain `<project>/LAUNCH_CHECKLIST.md` as the live, reusable evidence ledger. 
 - `[x]` verified with evidence;
 - `[!]` blocked, with exact cause;
 - `[S]` host/device skipped, with exact requirement.
+
+Every mobile checklist has the line **Update message**: `[~]` while only tests have shown it, `[x]` once a phone has shown it with
+two versions from the real store.
 
 For each completed line include the date, commit, command/result or artifact fact. Record reusable lessons under `## Lessons for future launches`; keep project-specific values in the project checklist, not this shared skill.
 
