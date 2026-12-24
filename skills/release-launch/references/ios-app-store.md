@@ -23,6 +23,23 @@
 - Verify bundle identifier, marketing version, build number, minimum iOS version, supported devices, privacy strings, entitlements, and release signing from effective build/archive output.
 - Confirm the source commit is clean, pushed, reviewed as required, and regression-green on shared code.
 
+## Update message
+
+The rule for every app is in `SKILL.md`, "Every app tells people about a newer version". On iOS:
+
+- An app can't update itself. It compares its version with the App Store's, and a tap opens its App Store page.
+- Ask Apple's public lookup: `https://itunes.apple.com/lookup?bundleId=<bundle id>&country=<two letters>`. Always name a country where
+  the app is on sale. [The default is the US](https://performance-partners.apple.com/search-api), and an app that is not sold in the
+  named country looks like one that does not exist. StoreKit's own country can be
+  [missing](https://developer.apple.com/forums/thread/747052) or [wrong](https://developer.apple.com/forums/thread/787109).
+- Compare version numbers field by field (1.10 is above 1.9), and `minimumOsVersion` with the phone's iOS.
+- Raise the marketing version for every App Store version. A new build number alone shows nobody a message.
+- In a phased release [anybody can update by hand at any time](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/),
+  so everybody may see the message from the first day.
+- TestFlight needs no special case: only a build that is older than the App Store's version offers it. A debug build does not ask.
+- The first real test is the second App Store version. A TestFlight build with a lower version number than the first App Store
+  version shows it earlier.
+
 ## Signing and provisioning
 
 - Keep distribution certificates, private keys, provisioning profiles, App Store Connect API keys, and signing passwords in the CI secret store or user-controlled keychain; never commit or print them.

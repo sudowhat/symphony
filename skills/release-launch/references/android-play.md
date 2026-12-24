@@ -14,6 +14,23 @@
 - Verify package, version code/name, min SDK, target SDK, and release signing from generated release outputs.
 - Confirm the release commit is clean, pushed, reviewed as required, and regression-green.
 
+## Update message
+
+The rule for every app is in `SKILL.md`, "Every app tells people about a newer version". On Android:
+
+- Use Google's in-app updates (`com.google.android.play:app-update`) with the **flexible** flow
+  ([guide](https://developer.android.com/guide/playcore/in-app-updates/kotlin-java)). Play asks in its own sheet and downloads while the
+  app stays usable; then the app offers the restart.
+- Play compares `versionCode` and only offers what this phone may have, so a review or a staged rollout needs no code.
+- Ask only when the installer is `com.android.vending`. A sideloaded build has another signature, so Play can't update it.
+- The download can end while the app is closed. Look for a finished one on every return to the app.
+- Just after the person says yes, Play still reports no download. Do not offer the update again in the first two minutes (WD-1293).
+- One answer of Play starts one update: ask again at each tap. If Play can't ask inside the app, open its page.
+- An app with alarms sets them again after an update (`MY_PACKAGE_REPLACED`).
+- Unit tests: Google's `FakeAppUpdateManager`. On a phone, before the first public release:
+  [internal app sharing](https://developer.android.com/guide/playcore/in-app-updates/test) with two uploads, the second with a higher
+  `versionCode`. Install the first from its link, open the link of the second without installing it, then open the app.
+
 ## Upload-key handling
 
 - Create one permanent upload key per app in a user-controlled path outside the repository.
